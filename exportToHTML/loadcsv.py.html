@@ -1,0 +1,127 @@
+<html>
+<head>
+<title>loadcsv.py</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<style type="text/css">
+.s0 { color: #cf8e6d;}
+.s1 { color: #bcbec4;}
+.s2 { color: #bcbec4;}
+.s3 { color: #7a7e85;}
+.s4 { color: #6aab73;}
+.s5 { color: #2aacb8;}
+</style>
+</head>
+<body bgcolor="#1e1f22">
+<table CELLSPACING=0 CELLPADDING=5 COLS=1 WIDTH="100%" BGCOLOR="#606060" >
+<tr><td><center>
+<font face="Arial, Helvetica" color="#000000">
+loadcsv.py</font>
+</center></td></tr></table>
+<pre><span class="s0">import </span><span class="s1">csv</span>
+<span class="s0">import </span><span class="s1">re</span>
+
+<span class="s0">from </span><span class="s1">django</span><span class="s2">.</span><span class="s1">contrib</span><span class="s2">.</span><span class="s1">auth</span><span class="s2">.</span><span class="s1">models </span><span class="s0">import </span><span class="s1">User</span>
+<span class="s0">from </span><span class="s1">django</span><span class="s2">.</span><span class="s1">core</span><span class="s2">.</span><span class="s1">management</span><span class="s2">.</span><span class="s1">base </span><span class="s0">import </span><span class="s1">BaseCommand</span><span class="s2">, </span><span class="s1">CommandError</span>
+<span class="s3">#from reviews.models import Publisher, Contributor, Book, BookContributor, Review</span>
+
+<span class="s0">from </span><span class="s2">...</span><span class="s1">models </span><span class="s0">import </span><span class="s1">Publisher</span><span class="s2">, </span><span class="s1">Contributor</span><span class="s2">, </span><span class="s1">Book</span><span class="s2">, </span><span class="s1">BookContributor</span><span class="s2">, </span><span class="s1">Review</span>
+
+
+<span class="s0">class </span><span class="s1">Command</span><span class="s2">(</span><span class="s1">BaseCommand</span><span class="s2">):</span>
+    <span class="s1">help </span><span class="s2">= </span><span class="s4">'Load the reviews data from a CSV file.'</span>
+
+    <span class="s0">def </span><span class="s1">add_arguments</span><span class="s2">(</span><span class="s1">self</span><span class="s2">, </span><span class="s1">parser</span><span class="s2">):</span>
+        <span class="s1">parser</span><span class="s2">.</span><span class="s1">add_argument</span><span class="s2">(</span><span class="s4">'--csv'</span><span class="s2">, </span><span class="s1">type</span><span class="s2">=</span><span class="s1">str</span><span class="s2">)</span>
+
+    <span class="s2">@</span><span class="s1">staticmethod</span>
+    <span class="s0">def </span><span class="s1">row_to_dict</span><span class="s2">(</span><span class="s1">row</span><span class="s2">, </span><span class="s1">header</span><span class="s2">):</span>
+        <span class="s0">if </span><span class="s1">len</span><span class="s2">(</span><span class="s1">row</span><span class="s2">) &lt; </span><span class="s1">len</span><span class="s2">(</span><span class="s1">header</span><span class="s2">):</span>
+            <span class="s1">row </span><span class="s2">+= [</span><span class="s4">''</span><span class="s2">] * (</span><span class="s1">len</span><span class="s2">(</span><span class="s1">header</span><span class="s2">) - </span><span class="s1">len</span><span class="s2">(</span><span class="s1">row</span><span class="s2">))</span>
+        <span class="s0">return </span><span class="s1">dict</span><span class="s2">([(</span><span class="s1">header</span><span class="s2">[</span><span class="s1">i</span><span class="s2">], </span><span class="s1">row</span><span class="s2">[</span><span class="s1">i</span><span class="s2">]) </span><span class="s0">for </span><span class="s1">i</span><span class="s2">, </span><span class="s1">head </span><span class="s0">in </span><span class="s1">enumerate</span><span class="s2">(</span><span class="s1">header</span><span class="s2">) </span><span class="s0">if </span><span class="s1">head</span><span class="s2">])</span>
+
+    <span class="s0">def </span><span class="s1">handle</span><span class="s2">(</span><span class="s1">self</span><span class="s2">, *</span><span class="s1">args</span><span class="s2">, **</span><span class="s1">options</span><span class="s2">):</span>
+        <span class="s1">m </span><span class="s2">= </span><span class="s1">re</span><span class="s2">.</span><span class="s1">compile</span><span class="s2">(</span><span class="s4">r'content:(\w+)'</span><span class="s2">)</span>
+        <span class="s1">header </span><span class="s2">= </span><span class="s0">None</span>
+        <span class="s1">models </span><span class="s2">= </span><span class="s1">dict</span><span class="s2">()</span>
+        <span class="s0">try</span><span class="s2">:</span>
+            <span class="s0">with </span><span class="s1">open</span><span class="s2">(</span><span class="s1">options</span><span class="s2">[</span><span class="s4">'csv'</span><span class="s2">]) </span><span class="s0">as </span><span class="s1">csvfile</span><span class="s2">:</span>
+                <span class="s1">model_data </span><span class="s2">= </span><span class="s1">csv</span><span class="s2">.</span><span class="s1">reader</span><span class="s2">(</span><span class="s1">csvfile</span><span class="s2">)</span>
+                <span class="s0">for </span><span class="s1">i</span><span class="s2">, </span><span class="s1">row </span><span class="s0">in </span><span class="s1">enumerate</span><span class="s2">(</span><span class="s1">model_data</span><span class="s2">):</span>
+                    <span class="s0">if </span><span class="s1">max</span><span class="s2">([</span><span class="s1">len</span><span class="s2">(</span><span class="s1">cell</span><span class="s2">.</span><span class="s1">strip</span><span class="s2">()) </span><span class="s0">for </span><span class="s1">cell </span><span class="s0">in </span><span class="s1">row</span><span class="s2">[</span><span class="s5">1</span><span class="s2">:] + [</span><span class="s4">''</span><span class="s2">]]) == </span><span class="s5">0 </span><span class="s0">and </span><span class="s1">m</span><span class="s2">.</span><span class="s1">match</span><span class="s2">(</span><span class="s1">row</span><span class="s2">[</span><span class="s5">0</span><span class="s2">]):</span>
+                        <span class="s1">model_name </span><span class="s2">= </span><span class="s1">m</span><span class="s2">.</span><span class="s1">match</span><span class="s2">(</span><span class="s1">row</span><span class="s2">[</span><span class="s5">0</span><span class="s2">]).</span><span class="s1">groups</span><span class="s2">()[</span><span class="s5">0</span><span class="s2">]</span>
+                        <span class="s1">models</span><span class="s2">[</span><span class="s1">model_name</span><span class="s2">] = []</span>
+                        <span class="s1">header </span><span class="s2">= </span><span class="s0">None</span>
+                        <span class="s0">continue</span>
+
+                    <span class="s0">if </span><span class="s1">header </span><span class="s0">is None</span><span class="s2">:</span>
+                        <span class="s1">header </span><span class="s2">= </span><span class="s1">row</span>
+                        <span class="s0">continue</span>
+
+                    <span class="s1">row_dict </span><span class="s2">= </span><span class="s1">self</span><span class="s2">.</span><span class="s1">row_to_dict</span><span class="s2">(</span><span class="s1">row</span><span class="s2">, </span><span class="s1">header</span><span class="s2">)</span>
+                    <span class="s0">if </span><span class="s1">set</span><span class="s2">(</span><span class="s1">row_dict</span><span class="s2">.</span><span class="s1">values</span><span class="s2">()) == {</span><span class="s4">''</span><span class="s2">}:</span>
+                        <span class="s0">continue</span>
+                    <span class="s1">models</span><span class="s2">[</span><span class="s1">model_name</span><span class="s2">].</span><span class="s1">append</span><span class="s2">(</span><span class="s1">row_dict</span><span class="s2">)</span>
+
+        <span class="s0">except </span><span class="s1">FileNotFoundError</span><span class="s2">:</span>
+            <span class="s0">raise </span><span class="s1">CommandError</span><span class="s2">(</span><span class="s4">'File &quot;{}&quot; does not exist'</span><span class="s2">.</span><span class="s1">format</span><span class="s2">(</span><span class="s1">options</span><span class="s2">[</span><span class="s4">'csv'</span><span class="s2">]))</span>
+
+        <span class="s0">for </span><span class="s1">data_dict </span><span class="s0">in </span><span class="s1">models</span><span class="s2">.</span><span class="s1">get</span><span class="s2">(</span><span class="s4">'Publisher'</span><span class="s2">, []):</span>
+            <span class="s1">p</span><span class="s2">, </span><span class="s1">created </span><span class="s2">= </span><span class="s1">Publisher</span><span class="s2">.</span><span class="s1">objects</span><span class="s2">.</span><span class="s1">get_or_create</span><span class="s2">(</span><span class="s1">name</span><span class="s2">=</span><span class="s1">data_dict</span><span class="s2">[</span><span class="s4">'publisher_name'</span><span class="s2">], </span><span class="s1">defaults</span><span class="s2">={</span>
+                <span class="s4">'website'</span><span class="s2">: </span><span class="s1">data_dict</span><span class="s2">[</span><span class="s4">'publisher_website'</span><span class="s2">],</span>
+                <span class="s4">'email'</span><span class="s2">: </span><span class="s1">data_dict</span><span class="s2">[</span><span class="s4">'publisher_email'</span><span class="s2">]</span>
+            <span class="s2">})</span>
+
+            <span class="s0">if </span><span class="s1">created</span><span class="s2">:</span>
+                <span class="s1">print</span><span class="s2">(</span><span class="s4">'Created Publisher &quot;{}&quot;'</span><span class="s2">.</span><span class="s1">format</span><span class="s2">(</span><span class="s1">p</span><span class="s2">.</span><span class="s1">name</span><span class="s2">))</span>
+
+        <span class="s0">for </span><span class="s1">data_dict </span><span class="s0">in </span><span class="s1">models</span><span class="s2">.</span><span class="s1">get</span><span class="s2">(</span><span class="s4">'Book'</span><span class="s2">, []):</span>
+            <span class="s1">b</span><span class="s2">, </span><span class="s1">created </span><span class="s2">= </span><span class="s1">Book</span><span class="s2">.</span><span class="s1">objects</span><span class="s2">.</span><span class="s1">get_or_create</span><span class="s2">(</span><span class="s1">title</span><span class="s2">=</span><span class="s1">data_dict</span><span class="s2">[</span><span class="s4">'book_title'</span><span class="s2">], </span><span class="s1">defaults</span><span class="s2">={</span>
+                <span class="s4">'publication_date'</span><span class="s2">: </span><span class="s1">data_dict</span><span class="s2">[</span><span class="s4">'book_publication_date'</span><span class="s2">].</span><span class="s1">replace</span><span class="s2">(</span><span class="s4">'/'</span><span class="s2">, </span><span class="s4">'-'</span><span class="s2">),</span>
+                <span class="s4">'isbn'</span><span class="s2">: </span><span class="s1">data_dict</span><span class="s2">[</span><span class="s4">'book_isbn'</span><span class="s2">],</span>
+                <span class="s4">'publisher'</span><span class="s2">: </span><span class="s1">Publisher</span><span class="s2">.</span><span class="s1">objects</span><span class="s2">.</span><span class="s1">get</span><span class="s2">(</span><span class="s1">name</span><span class="s2">=</span><span class="s1">data_dict</span><span class="s2">[</span><span class="s4">'book_publisher_name'</span><span class="s2">])</span>
+            <span class="s2">})</span>
+
+            <span class="s0">if </span><span class="s1">created</span><span class="s2">:</span>
+                <span class="s1">print</span><span class="s2">(</span><span class="s4">'Created Publisher &quot;{}&quot;'</span><span class="s2">.</span><span class="s1">format</span><span class="s2">(</span><span class="s1">b</span><span class="s2">.</span><span class="s1">title</span><span class="s2">))</span>
+
+        <span class="s0">for </span><span class="s1">data_dict </span><span class="s0">in </span><span class="s1">models</span><span class="s2">.</span><span class="s1">get</span><span class="s2">(</span><span class="s4">'Contributor'</span><span class="s2">, []):</span>
+            <span class="s1">c</span><span class="s2">, </span><span class="s1">created </span><span class="s2">= </span><span class="s1">Contributor</span><span class="s2">.</span><span class="s1">objects</span><span class="s2">.</span><span class="s1">get_or_create</span><span class="s2">(</span><span class="s1">first_names</span><span class="s2">=</span><span class="s1">data_dict</span><span class="s2">[</span><span class="s4">'contributor_first_names'</span><span class="s2">],</span>
+                                                           <span class="s1">last_names</span><span class="s2">=</span><span class="s1">data_dict</span><span class="s2">[</span><span class="s4">'contributor_last_names'</span><span class="s2">],</span>
+                                                           <span class="s1">email</span><span class="s2">=</span><span class="s1">data_dict</span><span class="s2">[</span><span class="s4">'contributor_email'</span><span class="s2">])</span>
+
+            <span class="s0">if </span><span class="s1">created</span><span class="s2">:</span>
+                <span class="s1">print</span><span class="s2">(</span><span class="s4">'Created Contributor &quot;{} {}&quot;'</span><span class="s2">.</span><span class="s1">format</span><span class="s2">(</span><span class="s1">data_dict</span><span class="s2">[</span><span class="s4">'contributor_first_names'</span><span class="s2">],</span>
+                                                           <span class="s1">data_dict</span><span class="s2">[</span><span class="s4">'contributor_last_names'</span><span class="s2">]))</span>
+
+        <span class="s0">for </span><span class="s1">data_dict </span><span class="s0">in </span><span class="s1">models</span><span class="s2">.</span><span class="s1">get</span><span class="s2">(</span><span class="s4">'BookContributor'</span><span class="s2">, []):</span>
+            <span class="s1">book </span><span class="s2">= </span><span class="s1">Book</span><span class="s2">.</span><span class="s1">objects</span><span class="s2">.</span><span class="s1">get</span><span class="s2">(</span><span class="s1">title</span><span class="s2">=</span><span class="s1">data_dict</span><span class="s2">[</span><span class="s4">'book_contributor_book'</span><span class="s2">])</span>
+            <span class="s1">contributor </span><span class="s2">= </span><span class="s1">Contributor</span><span class="s2">.</span><span class="s1">objects</span><span class="s2">.</span><span class="s1">get</span><span class="s2">(</span><span class="s1">email</span><span class="s2">=</span><span class="s1">data_dict</span><span class="s2">[</span><span class="s4">'book_contributor_contributor'</span><span class="s2">])</span>
+            <span class="s1">bc</span><span class="s2">, </span><span class="s1">created </span><span class="s2">= </span><span class="s1">BookContributor</span><span class="s2">.</span><span class="s1">objects</span><span class="s2">.</span><span class="s1">get_or_create</span><span class="s2">(</span><span class="s1">book</span><span class="s2">=</span><span class="s1">book</span><span class="s2">,</span>
+                                                                <span class="s1">contributor</span><span class="s2">=</span><span class="s1">contributor</span><span class="s2">,</span>
+                                                                <span class="s1">role</span><span class="s2">=</span><span class="s1">data_dict</span><span class="s2">[</span><span class="s4">'book_contributor_role'</span><span class="s2">])</span>
+            <span class="s0">if </span><span class="s1">created</span><span class="s2">:</span>
+                <span class="s1">print</span><span class="s2">(</span><span class="s4">'Created BookContributor &quot;{}&quot; -&gt; &quot;{}&quot;'</span><span class="s2">.</span><span class="s1">format</span><span class="s2">(</span><span class="s1">contributor</span><span class="s2">.</span><span class="s1">email</span><span class="s2">, </span><span class="s1">book</span><span class="s2">.</span><span class="s1">title</span><span class="s2">))</span>
+
+        <span class="s0">for </span><span class="s1">data_dict </span><span class="s0">in </span><span class="s1">models</span><span class="s2">.</span><span class="s1">get</span><span class="s2">(</span><span class="s4">'Review'</span><span class="s2">, []):</span>
+            <span class="s1">creator</span><span class="s2">, </span><span class="s1">created </span><span class="s2">= </span><span class="s1">User</span><span class="s2">.</span><span class="s1">objects</span><span class="s2">.</span><span class="s1">get_or_create</span><span class="s2">(</span><span class="s1">email</span><span class="s2">=</span><span class="s1">data_dict</span><span class="s2">[</span><span class="s4">'review_creator'</span><span class="s2">],</span>
+                                                          <span class="s1">username</span><span class="s2">=</span><span class="s1">data_dict</span><span class="s2">[</span><span class="s4">'review_creator'</span><span class="s2">])</span>
+
+            <span class="s0">if </span><span class="s1">created</span><span class="s2">:</span>
+                <span class="s1">print</span><span class="s2">(</span><span class="s4">'Created User &quot;{}&quot;'</span><span class="s2">.</span><span class="s1">format</span><span class="s2">(</span><span class="s1">creator</span><span class="s2">.</span><span class="s1">email</span><span class="s2">))</span>
+            <span class="s1">book </span><span class="s2">= </span><span class="s1">Book</span><span class="s2">.</span><span class="s1">objects</span><span class="s2">.</span><span class="s1">get</span><span class="s2">(</span><span class="s1">title</span><span class="s2">=</span><span class="s1">data_dict</span><span class="s2">[</span><span class="s4">'review_book'</span><span class="s2">])</span>
+
+            <span class="s1">review</span><span class="s2">, </span><span class="s1">created </span><span class="s2">= </span><span class="s1">Review</span><span class="s2">.</span><span class="s1">objects</span><span class="s2">.</span><span class="s1">get_or_create</span><span class="s2">(</span><span class="s1">content</span><span class="s2">=</span><span class="s1">data_dict</span><span class="s2">[</span><span class="s4">'review_content'</span><span class="s2">],</span>
+                                                           <span class="s1">book</span><span class="s2">=</span><span class="s1">book</span><span class="s2">,</span>
+                                                           <span class="s1">creator</span><span class="s2">=</span><span class="s1">creator</span><span class="s2">,</span>
+                                                           <span class="s1">defaults</span><span class="s2">={</span>
+                                                               <span class="s4">'rating'</span><span class="s2">: </span><span class="s1">data_dict</span><span class="s2">[</span><span class="s4">'review_rating'</span><span class="s2">],</span>
+                                                               <span class="s4">'date_created'</span><span class="s2">: </span><span class="s1">data_dict</span><span class="s2">[</span><span class="s4">'review_date_created'</span><span class="s2">],</span>
+                                                               <span class="s4">'date_edited'</span><span class="s2">: </span><span class="s1">data_dict</span><span class="s2">[</span><span class="s4">'review_date_edited'</span><span class="s2">]</span>
+                                                           <span class="s2">})</span>
+            <span class="s0">if </span><span class="s1">created</span><span class="s2">:</span>
+                <span class="s1">print</span><span class="s2">(</span><span class="s4">'Created Review: &quot;{}&quot; -&gt; &quot;{}&quot;'</span><span class="s2">.</span><span class="s1">format</span><span class="s2">(</span><span class="s1">book</span><span class="s2">.</span><span class="s1">title</span><span class="s2">, </span><span class="s1">creator</span><span class="s2">.</span><span class="s1">email</span><span class="s2">))</span>
+
+        <span class="s1">print</span><span class="s2">(</span><span class="s4">&quot;Import complete&quot;</span><span class="s2">)</span>
+</pre>
+</body>
+</html>

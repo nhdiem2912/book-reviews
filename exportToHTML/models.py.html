@@ -1,0 +1,98 @@
+<html>
+<head>
+<title>models.py</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<style type="text/css">
+.s0 { color: #cf8e6d;}
+.s1 { color: #bcbec4;}
+.s2 { color: #bcbec4;}
+.s3 { color: #5f826b; font-style: italic;}
+.s4 { color: #2aacb8;}
+.s5 { color: #6aab73;}
+</style>
+</head>
+<body bgcolor="#1e1f22">
+<table CELLSPACING=0 CELLPADDING=5 COLS=1 WIDTH="100%" BGCOLOR="#606060" >
+<tr><td><center>
+<font face="Arial, Helvetica" color="#000000">
+models.py</font>
+</center></td></tr></table>
+<pre><span class="s0">from </span><span class="s1">django</span><span class="s2">.</span><span class="s1">db </span><span class="s0">import </span><span class="s1">models</span>
+<span class="s0">class </span><span class="s1">Publisher</span><span class="s2">(</span><span class="s1">models</span><span class="s2">.</span><span class="s1">Model</span><span class="s2">):</span>
+    <span class="s3">&quot;&quot;&quot;A company that publishes books.&quot;&quot;&quot;</span>
+    <span class="s1">name </span><span class="s2">= </span><span class="s1">models</span><span class="s2">.</span><span class="s1">CharField</span><span class="s2">(</span>
+        <span class="s1">max_length</span><span class="s2">=</span><span class="s4">50</span><span class="s2">,</span>
+        <span class="s1">help_text</span><span class="s2">=</span><span class="s5">&quot;The name of the Publisher.&quot;</span><span class="s2">)</span>
+    <span class="s1">website </span><span class="s2">= </span><span class="s1">models</span><span class="s2">.</span><span class="s1">URLField</span><span class="s2">(</span>
+        <span class="s1">help_text</span><span class="s2">=</span><span class="s5">&quot;The Publisher's website.&quot;</span><span class="s2">)</span>
+    <span class="s1">email </span><span class="s2">= </span><span class="s1">models</span><span class="s2">.</span><span class="s1">EmailField</span><span class="s2">(</span>
+        <span class="s1">help_text</span><span class="s2">=</span><span class="s5">&quot;The Publisher's email address.&quot;</span><span class="s2">)</span>
+
+    <span class="s0">def </span><span class="s1">__str__</span><span class="s2">(</span><span class="s1">self</span><span class="s2">):</span>
+        <span class="s0">return </span><span class="s1">self</span><span class="s2">.</span><span class="s1">name</span>
+
+<span class="s0">class </span><span class="s1">Contributor</span><span class="s2">(</span><span class="s1">models</span><span class="s2">.</span><span class="s1">Model</span><span class="s2">):</span>
+    <span class="s3">&quot;&quot;&quot;A contributor to a Book, e.g. author, editor, coauthor.&quot;&quot;&quot;</span>
+    <span class="s1">first_names </span><span class="s2">= </span><span class="s1">models</span><span class="s2">.</span><span class="s1">CharField</span><span class="s2">(</span>
+        <span class="s1">max_length</span><span class="s2">=</span><span class="s4">50</span><span class="s2">,</span>
+        <span class="s1">help_text</span><span class="s2">=</span><span class="s5">&quot;The contributor's first name or names.&quot;</span><span class="s2">)</span>
+    <span class="s1">last_names </span><span class="s2">= </span><span class="s1">models</span><span class="s2">.</span><span class="s1">CharField</span><span class="s2">(</span>
+        <span class="s1">max_length</span><span class="s2">=</span><span class="s4">50</span><span class="s2">,</span>
+        <span class="s1">help_text</span><span class="s2">=</span><span class="s5">&quot;The contributor's last name or names.&quot;</span><span class="s2">)</span>
+    <span class="s1">email </span><span class="s2">= </span><span class="s1">models</span><span class="s2">.</span><span class="s1">EmailField</span><span class="s2">(</span><span class="s1">help_text</span><span class="s2">=</span><span class="s5">&quot;The contact email for the contributor.&quot;</span><span class="s2">)</span>
+    <span class="s0">def </span><span class="s1">__str__</span><span class="s2">(</span><span class="s1">self</span><span class="s2">):</span>
+        <span class="s0">return </span><span class="s1">self</span><span class="s2">.</span><span class="s1">first_names</span>
+
+<span class="s0">class </span><span class="s1">Book</span><span class="s2">(</span><span class="s1">models</span><span class="s2">.</span><span class="s1">Model</span><span class="s2">):</span>
+    <span class="s3">&quot;&quot;&quot;A published book.&quot;&quot;&quot;</span>
+    <span class="s1">title </span><span class="s2">= </span><span class="s1">models</span><span class="s2">.</span><span class="s1">CharField</span><span class="s2">(</span>
+        <span class="s1">max_length</span><span class="s2">=</span><span class="s4">70</span><span class="s2">,</span>
+        <span class="s1">help_text</span><span class="s2">=</span><span class="s5">&quot;The title of the book.&quot;</span><span class="s2">)</span>
+    <span class="s1">publication_date </span><span class="s2">= </span><span class="s1">models</span><span class="s2">.</span><span class="s1">DateField</span><span class="s2">(</span>
+        <span class="s1">verbose_name</span><span class="s2">=</span><span class="s5">&quot;Date the book was published.&quot;</span><span class="s2">)</span>
+    <span class="s1">isbn </span><span class="s2">= </span><span class="s1">models</span><span class="s2">.</span><span class="s1">CharField</span><span class="s2">(</span>
+        <span class="s1">max_length</span><span class="s2">=</span><span class="s4">20</span><span class="s2">,</span>
+        <span class="s1">verbose_name</span><span class="s2">=</span><span class="s5">&quot;ISBN number of the book.&quot;</span><span class="s2">)</span>
+    <span class="s1">publisher </span><span class="s2">= </span><span class="s1">models</span><span class="s2">.</span><span class="s1">ForeignKey</span><span class="s2">(</span>
+    <span class="s1">Publisher</span><span class="s2">,</span>
+        <span class="s1">on_delete</span><span class="s2">=</span><span class="s1">models</span><span class="s2">.</span><span class="s1">CASCADE</span><span class="s2">)</span>
+    <span class="s1">contributors </span><span class="s2">= </span><span class="s1">models</span><span class="s2">.</span><span class="s1">ManyToManyField</span><span class="s2">(</span>
+    <span class="s5">'Contributor'</span><span class="s2">,</span>
+        <span class="s1">through</span><span class="s2">=</span><span class="s5">&quot;BookContributor&quot;</span><span class="s2">)</span>
+    <span class="s0">def </span><span class="s1">__str__</span><span class="s2">(</span><span class="s1">self</span><span class="s2">):</span>
+        <span class="s0">return </span><span class="s1">self</span><span class="s2">.</span><span class="s1">title</span>
+
+<span class="s0">class </span><span class="s1">BookContributor</span><span class="s2">(</span><span class="s1">models</span><span class="s2">.</span><span class="s1">Model</span><span class="s2">):</span>
+    <span class="s0">class </span><span class="s1">ContributionRole</span><span class="s2">(</span><span class="s1">models</span><span class="s2">.</span><span class="s1">TextChoices</span><span class="s2">):</span>
+         <span class="s1">AUTHOR </span><span class="s2">= </span><span class="s5">&quot;AUTHOR&quot;</span><span class="s2">, </span><span class="s5">&quot;Author&quot;</span>
+         <span class="s1">CO_AUTHOR </span><span class="s2">= </span><span class="s5">&quot;CO_AUTHOR&quot;</span><span class="s2">, </span><span class="s5">&quot;Co-Author&quot;</span>
+         <span class="s1">EDITOR </span><span class="s2">= </span><span class="s5">&quot;EDITOR&quot;</span><span class="s2">, </span><span class="s5">&quot;Editor&quot;</span>
+    <span class="s1">book </span><span class="s2">= </span><span class="s1">models</span><span class="s2">.</span><span class="s1">ForeignKey</span><span class="s2">(</span>
+         <span class="s1">Book</span><span class="s2">,</span>
+         <span class="s1">on_delete</span><span class="s2">=</span><span class="s1">models</span><span class="s2">.</span><span class="s1">CASCADE</span><span class="s2">)</span>
+    <span class="s1">contributor </span><span class="s2">= </span><span class="s1">models</span><span class="s2">.</span><span class="s1">ForeignKey</span><span class="s2">(</span>
+         <span class="s1">Contributor</span><span class="s2">,</span>
+         <span class="s1">on_delete</span><span class="s2">=</span><span class="s1">models</span><span class="s2">.</span><span class="s1">CASCADE</span><span class="s2">)</span>
+    <span class="s1">role </span><span class="s2">= </span><span class="s1">models</span><span class="s2">.</span><span class="s1">CharField</span><span class="s2">(</span>
+        <span class="s1">verbose_name</span><span class="s2">=</span><span class="s5">&quot;The role this contributor had in the book.&quot;</span><span class="s2">,</span>
+    <span class="s1">choices</span><span class="s2">=</span><span class="s1">ContributionRole</span><span class="s2">.</span><span class="s1">choices</span><span class="s2">, </span><span class="s1">max_length</span><span class="s2">=</span><span class="s4">20</span><span class="s2">)</span>
+
+<span class="s0">from </span><span class="s1">django</span><span class="s2">.</span><span class="s1">contrib </span><span class="s0">import </span><span class="s1">auth</span>
+<span class="s0">class </span><span class="s1">Review</span><span class="s2">(</span><span class="s1">models</span><span class="s2">.</span><span class="s1">Model</span><span class="s2">):</span>
+    <span class="s1">content </span><span class="s2">= </span><span class="s1">models</span><span class="s2">.</span><span class="s1">TextField</span><span class="s2">(</span><span class="s1">help_text</span><span class="s2">=</span><span class="s5">&quot;The Review text.&quot;</span><span class="s2">)</span>
+    <span class="s1">rating </span><span class="s2">= </span><span class="s1">models</span><span class="s2">.</span><span class="s1">IntegerField</span><span class="s2">(</span><span class="s1">help_text</span><span class="s2">=</span><span class="s5">&quot;The rating the reviewer has given.&quot;</span><span class="s2">)</span>
+    <span class="s1">date_created </span><span class="s2">= </span><span class="s1">models</span><span class="s2">.</span><span class="s1">DateTimeField</span><span class="s2">(</span>
+         <span class="s1">auto_now_add</span><span class="s2">=</span><span class="s0">True</span><span class="s2">,</span>
+         <span class="s1">help_text</span><span class="s2">=</span><span class="s5">&quot;The date and time the review was created.&quot;</span><span class="s2">)</span>
+    <span class="s1">date_edited </span><span class="s2">= </span><span class="s1">models</span><span class="s2">.</span><span class="s1">DateTimeField</span><span class="s2">(</span>
+         <span class="s1">null</span><span class="s2">=</span><span class="s0">True</span><span class="s2">,</span>
+         <span class="s1">help_text</span><span class="s2">=</span><span class="s5">&quot;The date and time the review was last edited.&quot;</span><span class="s2">)</span>
+    <span class="s1">creator </span><span class="s2">= </span><span class="s1">models</span><span class="s2">.</span><span class="s1">ForeignKey</span><span class="s2">(</span>
+        <span class="s1">auth</span><span class="s2">.</span><span class="s1">get_user_model</span><span class="s2">(),</span>
+        <span class="s1">on_delete</span><span class="s2">=</span><span class="s1">models</span><span class="s2">.</span><span class="s1">CASCADE</span><span class="s2">)</span>
+    <span class="s1">book </span><span class="s2">= </span><span class="s1">models</span><span class="s2">.</span><span class="s1">ForeignKey</span><span class="s2">(</span>
+        <span class="s1">Book</span><span class="s2">,</span>
+        <span class="s1">on_delete</span><span class="s2">=</span><span class="s1">models</span><span class="s2">.</span><span class="s1">CASCADE</span><span class="s2">,</span>
+        <span class="s1">help_text</span><span class="s2">=</span><span class="s5">&quot;The Book that this review is for.&quot;</span><span class="s2">)</span></pre>
+</body>
+</html>

@@ -1,0 +1,49 @@
+<html>
+<head>
+<title>book_list.html</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<style type="text/css">
+.s0 { color: #bcbec4;}
+.s1 { color: #d5b778;}
+.s2 { color: #bababa;}
+.s3 { color: #6aab73;}
+</style>
+</head>
+<body bgcolor="#1e1f22">
+<table CELLSPACING=0 CELLPADDING=5 COLS=1 WIDTH="100%" BGCOLOR="#606060" >
+<tr><td><center>
+<font face="Arial, Helvetica" color="#000000">
+book_list.html</font>
+</center></td></tr></table>
+<pre><span class="s0">{% extends 'base.html' %}</span>
+<span class="s0">{% block content %}</span>
+<span class="s1">&lt;ul </span><span class="s2">class</span><span class="s3">=&quot;list-group&quot;</span><span class="s1">&gt;</span>
+    <span class="s0">{% for item in book_list %}</span>
+    <span class="s1">&lt;li </span><span class="s2">class</span><span class="s3">=&quot;list-group-item&quot;</span><span class="s1">&gt;</span>
+        <span class="s1">&lt;span </span><span class="s2">class</span><span class="s3">=&quot;text-info&quot;</span><span class="s1">&gt;</span><span class="s0">Title: </span><span class="s1">&lt;/span&gt; &lt;span&gt;</span><span class="s0">{{item.book.title }}</span><span class="s1">&lt;/span&gt;</span>
+        <span class="s1">&lt;br&gt;</span>
+        <span class="s1">&lt;span </span><span class="s2">class</span><span class="s3">=&quot;text-info&quot;</span><span class="s1">&gt;</span><span class="s0">Publisher: </span><span class="s1">&lt;/span&gt;</span>
+        <span class="s1">&lt;span&gt;</span><span class="s0">{{ item.book.publisher }}</span><span class="s1">&lt;/span&gt;</span>
+        <span class="s1">&lt;br&gt;</span>
+        <span class="s1">&lt;span </span><span class="s2">class</span><span class="s3">=&quot;text-info&quot;</span><span class="s1">&gt;</span><span class="s0">Publication Date: </span><span class="s1">&lt;/span&gt;</span>
+        <span class="s1">&lt;span&gt;</span><span class="s0">{{ item.book.publication_date }}</span><span class="s1">&lt;/span&gt;</span>
+        <span class="s1">&lt;br&gt;</span>
+        <span class="s1">&lt;span </span><span class="s2">class</span><span class="s3">=&quot;text-info&quot;</span><span class="s1">&gt;</span><span class="s0">Rating: </span><span class="s1">&lt;/span&gt;</span>
+        <span class="s1">&lt;span </span><span class="s2">class</span><span class="s3">=&quot;badge badge-primary badge-pill&quot;</span><span class="s1">&gt;</span><span class="s0">{{ item.book_rating }}</span><span class="s1">&lt;/span&gt;</span>
+        <span class="s1">&lt;br&gt;</span>
+        <span class="s1">&lt;span </span><span class="s2">class</span><span class="s3">=&quot;text-info&quot;</span><span class="s1">&gt;</span><span class="s0">Number of reviews: </span><span class="s1">&lt;/span&gt;</span>
+        <span class="s1">&lt;span&gt;</span><span class="s0">{{ item.number_of_reviews }}</span><span class="s1">&lt;/span&gt;</span>
+        <span class="s1">&lt;br&gt;</span>
+        <span class="s0">{% if item.book_rating is null %}</span>
+        <span class="s1">&lt;span </span><span class="s2">class</span><span class="s3">=&quot;text-secondary&quot;</span><span class="s1">&gt;</span><span class="s0">Provide a rating and write the first review for this book.</span><span class="s1">&lt;/span&gt;</span>
+        <span class="s1">&lt;br&gt;</span>
+        <span class="s0">{% endif %}</span>
+        <span class="s1">&lt;a </span><span class="s2">class</span><span class="s3">=&quot;btn btn-primary btn-sm active&quot; </span><span class="s2">role</span><span class="s3">=&quot;button&quot;</span>
+           <span class="s2">aria-pressed</span><span class="s3">=&quot;true&quot; </span><span class="s2">href</span><span class="s3">=&quot;/book/{{ item.book.id }}/&quot;</span><span class="s1">&gt;</span>
+            <span class="s0">Reviews</span><span class="s1">&lt;/a&gt;&lt;/li&gt;</span>
+    <span class="s1">&lt;/li&gt;</span>
+    <span class="s0">{% endfor %}</span>
+<span class="s1">&lt;/ul&gt;</span>
+<span class="s0">{% endblock %}</span></pre>
+</body>
+</html>
